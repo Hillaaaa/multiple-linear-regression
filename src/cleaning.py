@@ -22,4 +22,25 @@ def fill_absent(df, columns, label="None", only_if_zero=None):
 
     return clean_df
 
+def compute_fill_values(train_df, median_cols, mode_cols):
+    """
+    Returns a dictionary with the fill values for selected columns with blanks
     
+    Args:
+        train_df(pandas.DataFrame): the data used to calculate or get our fill values
+        median_cols(list[str]): columns  whose blanks are to be filled with the median of the column
+        mode_cols(list[str]): columns whose blanks are to be filled with the mode of the columns
+        
+    Returns:
+        fill_values(Dictionary): a dictionary of the column name as key as its fill value as the value
+        
+        """
+    fill_values ={col: float(train_df[col].median()) for col in median_cols}
+
+    for col in mode_cols:
+        modes = train_df[col].mode()
+        if modes.empty:
+            raise ValueError(f"No values to take a mode in column :{col}")
+        fill_values[col] = modes.iloc[0]
+
+    return fill_values
