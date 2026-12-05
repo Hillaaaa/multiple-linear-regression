@@ -1,17 +1,25 @@
 def fill_absent(df, columns, label="None", only_if_zero=None):
-    """
-    Returns a new dataFrame with missing blank values in given columns filled
-    
+    """Fill blank veneer fields so MasVnrType and MasVnrArea agree.
+
+    Rules:
+        - Type and area both blank: type becomes "None" and area becomes 0.
+        - Type blank but area above 0: type becomes type_fill.
+
+    Houses with a blank type and an area of 0 are not touched, so run
+    fill_absent on MasVnrType (with only_if_zero="MasVnrArea") first.
+
+    Compute type_fill from the training set only, and pass the same value
+    for every set so nothing leaks in from the test set.
+
     Args:
-        df(pandas.DataFrame): dataFrame with our entire data
-        columns(list[str]): a list with the  column name with the blank values
-        label(str, default value is None): the string used to fill the blank values
-        only_if_zero: an optional column used as an anchor to fill blank spaces only when the corresponding value in it is zero
+        df (pandas.DataFrame): Data with MasVnrType and MasVnrArea columns.
+        type_fill (str): Veneer type to use where an area exists but the
+            type is blank.
 
     Returns:
-         a dataFrame with our blank values filled with the label           
-        
+        pandas.DataFrame: A copy of df with those blanks filled.
     """
+    
     clean_df = df.copy()
     if only_if_zero is None:
         clean_df[columns]= clean_df[columns].fillna(label)
@@ -44,3 +52,25 @@ def compute_fill_values(train_df, median_cols, mode_cols):
         fill_values[col] = modes.iloc[0]
 
     return fill_values
+
+def fill_veneer(df, type_fill):
+    """
+    Returns a DataFrame with blanks filled given some conditiona are met
+    
+    Args:
+        df(pandas.DataFrame): The DataFrame containing the blanks
+        type_fill: The fill value if the condition is met
+        
+    Returns: 
+        A filled dataFrame if the conditions are met
+        """
+    df= df.copy()
+
+    type_blank = df["MasVnrType"].isnull()
+    both_blank = type_blank & df["MasVnrArea"].isnull()
+    has_area = type_blank & (df["MasVnrArea"]>0)
+
+    df.loc[has_area, "MasVnrType"] = type_fill
+    df.loc[both_blank,["MasVnrType", "MasVnrArea"]] = ["None", 0]
+
+    return df
