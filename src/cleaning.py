@@ -1,25 +1,17 @@
 def fill_absent(df, columns, label="None", only_if_zero=None):
-    """Fill blank veneer fields so MasVnrType and MasVnrArea agree.
-
-    Rules:
-        - Type and area both blank: type becomes "None" and area becomes 0.
-        - Type blank but area above 0: type becomes type_fill.
-
-    Houses with a blank type and an area of 0 are not touched, so run
-    fill_absent on MasVnrType (with only_if_zero="MasVnrArea") first.
-
-    Compute type_fill from the training set only, and pass the same value
-    for every set so nothing leaks in from the test set.
-
+    """
+    Returns a new dataFrame with missing blank values in given columns filled
+    
     Args:
-        df (pandas.DataFrame): Data with MasVnrType and MasVnrArea columns.
-        type_fill (str): Veneer type to use where an area exists but the
-            type is blank.
+        df(pandas.DataFrame): dataFrame with our entire data
+        columns(list[str]): a list with the  column name with the blank values
+        label(str, default value is None): the string used to fill the blank values
+        only_if_zero: an optional column used as an anchor to fill blank spaces only when the corresponding value in it is zero
 
     Returns:
-        pandas.DataFrame: A copy of df with those blanks filled.
+         a dataFrame with our blank values filled with the label           
+        
     """
-    
     clean_df = df.copy()
     if only_if_zero is None:
         clean_df[columns]= clean_df[columns].fillna(label)
@@ -55,14 +47,26 @@ def compute_fill_values(train_df, median_cols, mode_cols):
 
 def fill_veneer(df, type_fill):
     """
-    Returns a DataFrame with blanks filled given some conditiona are met
-    
+    Fill blank veneer fields so MasVnrType and MasVnrArea agree.
+
+    Rules:
+        - Type and area both blank: type becomes "None" and area becomes 0.
+        - Type blank but area above 0: type becomes type_fill.
+
+    Houses with a blank type and an area of 0 are not touched, so run
+    fill_absent on MasVnrType (with only_if_zero="MasVnrArea") first.
+
+    Compute type_fill from the training set only, and pass the same value
+    for every set so nothing leaks in from the test set.
+
     Args:
-        df(pandas.DataFrame): The DataFrame containing the blanks
-        type_fill: The fill value if the condition is met
-        
-    Returns: 
-        A filled dataFrame if the conditions are met
+        df (pandas.DataFrame): Data with MasVnrType and MasVnrArea columns.
+        type_fill (str): Veneer type to use where an area exists but the
+            type is blank.
+
+    Returns:
+        pandas.DataFrame: A copy of df with those blanks filled.
+    
         """
     df= df.copy()
 
