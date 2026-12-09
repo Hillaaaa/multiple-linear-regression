@@ -39,3 +39,27 @@ def split_data(X, y, test_size=0.2, random_state=42):
     """
     X_train, X_test, y_train, y_test = train_test_split(X,y, test_size=test_size, random_state=random_state)
     return X_train, X_test, y_train, y_test
+
+def encode_features(X_train, X_test):
+    """
+    One-encode the training and test sets using training columns
+
+    Rules:
+        -The training set determines the columns
+        -The test set encoded with drop_first= True then reindexed
+        -Category in test set that is not in training set is dropped since the modle has not learnt from it
+
+    Args:
+        X_train (pandas.DataFrame): training set data
+        X_test (pandas.DataFrame): test set data
+
+    Returns:
+        X_train_enc (pandas.DataFrame): encoded version of training set
+        X_test_enc (pandas.DataFrame): encoded version of test data
+        
+    """
+    X_train_enc = pd.get_dummies(X_train, drop_first=True)
+    X_test_raw = pd.get_dummies(X_test)
+    X_test_enc = X_test_raw.reindex(columns=X_train_enc.columns, fill_value=0)
+
+    return X_train_enc, X_test_enc
